@@ -1,6 +1,6 @@
 {
   "name": "@aiexr/form-survival",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Restore browser forms and attached files after refresh with encrypted IndexedDB drafts and an optional React hook.",
   "keywords": [
     "react",

@@ -1,12 +1,21 @@
 # Form Survival
 
-Recover unfinished forms with their original files. A revision check protects a draft from a stale tab, and reusing a File object skips repeat encryption of its bytes.
+**Close the tab. Reopen it. Get the text and attachments back.** Save an unfinished browser form in IndexedDB and detect stale saves from another tab. Works with plain JavaScript and React.
+
+[Source](https://github.com/aiexr/form-survival) · [npm](https://www.npmjs.com/package/@aiexr/form-survival) · [Examples](https://github.com/aiexr/form-survival/tree/main/examples) · [Agent skill](https://github.com/aiexr/form-survival/blob/main/skills/form-survival/SKILL.md)
 
 Modern browsers with IndexedDB and Web Crypto · TypeScript declarations · Zero runtime dependencies · MIT
 
+## Try it locally
+
 ```sh
 npm install @aiexr/form-survival
+python3 -m http.server 8000 --bind 127.0.0.1 --directory node_modules/@aiexr/form-survival
 ```
+
+Open [the local example](http://127.0.0.1:8000/examples/index.html). Type a note, attach a file and wait for **Saved locally**. Reload to see the original file name and size. Discard the draft and reload again to verify it’s gone. The demo sends nothing off your device. Python only serves the example.
+
+## Restore before saving
 
 ```js
 import { createDraft } from "@aiexr/form-survival";
@@ -25,16 +34,14 @@ async function discard() {
 }
 ```
 
-## Recover a form
+## Handle two tabs
 
-Restore before enabling autosave. Populate your fields from `saved?.fields` and show the restored `saved?.files` as attachments. Pass those File objects directly to FormData. Saving replaces the entire list. Serialize saves in the UI while using revision checks.
+Restore before enabling autosave. Populate your fields from `saved?.fields` and show the restored `saved?.files` as attachments. Pass those File objects directly to FormData. Saving replaces the entire list. Serialize saves in the UI while using revision checks. If two tabs load revision A, the first save creates revision B. The second tab receives a `DraftConflict` and can offer to reload or keep editing.
 
 - A null expected revision creates a new draft only. A string requires that revision. Omitting it allows unconditional writes.
 - On `DraftConflict`, keep the current edits and ask which revision to use. A successful save resolves after the IndexedDB transaction commits.
 - React 18 and 19 can use `import { useDraft } from "@aiexr/form-survival/react"` in a client component. It provides the same methods and leaves restore and save timing to you.
 - Use plain JSON fields up to 1 MiB and up to 32 files totaling 64 MiB, with a 32 MiB cap per file. Debounce frequent changes and handle quota errors.
-
-Open [the demo](examples/index.html) through a localhost static server from the project root. Save a note with a file, refresh and discard it.
 
 ## Browser storage
 
@@ -42,7 +49,7 @@ Use HTTPS or localhost. IndexedDB holds AES-GCM encrypted content and a non-expo
 
 ## Coding agents
 
-[Read the skill](skills/form-survival/SKILL.md) or install it with `npx skills add aiexr/form-survival --skill form-survival`.
+[Read the skill](https://github.com/aiexr/form-survival/blob/main/skills/form-survival/SKILL.md) or install it with `npx skills add aiexr/form-survival --skill form-survival`.
 
 ## Development
 
