@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Form Survival</title>
+  <style>
+    body {
+      max-width: 36rem;
+      margin: 10vh auto;
+      padding: 1rem;
+      font: 1rem/1.6 system-ui;
+      color: #182832;
+    }
+    textarea,
+    button,
+    input {
+      font: inherit;
+      padding: 0.65rem;
+      display: block;
+      margin: 0.5rem 0;
+    }
+    textarea {
+      width: 90%;
+    }
+    button {
+      background: #07635f;
+      border: 0;
+      border-radius: 0.5rem;
+      color: white;
+    }
+    output {
+      display: block;
+    }
+  </style>
+  <h1>Form Survival</h1>
+  <p>
+    Write a note, attach a file and refresh after saving. This demo stays in
+    your browser.
+  </p>
+  <label>Note<textarea id="note" disabled></textarea></label>
+  <label
+    >Replace attachments<input id="picker" type="file" multiple disabled
+  /></label>
+  <ul></ul>
+  <output aria-live="polite"></output
+  ><button disabled>Discard draft</button>
+  <script type="module">
+    import { createDraft } from "../dist/index.js";
+    const d = createDraft("demo", "note");
+    const [note, picker, out, button, list] = [
+      "textarea",
+      "input",
+      "output",
+      "button",
+      "ul",
+    ].map((s) => document.querySelector(s));
+    let files = [],
+      revision = null,
+      tail = Promise.resolve();
+    function show() {
+      list.replaceChildren(
+        ...files.map((f) => {
+          const li = document.createElement("li");
+          li.textContent = f.name + " · " + f.size + " bytes";
+          return li;
+        }),
+      );
+    }
+    function queue(fn) {
+      out.textContent = "Saving…";
+      tail = tail.then(fn).catch(() => {
+        out.textContent =
+          "Could not save. Check storage or reload to review other edits.";
+      });
+    }
+    function save() {
+      const value = note.value,
+        selected = files;
+      queue(async () => {
+        revision = await d.save({ value }, selected, revision);
+        out.textContent = "Saved locally";
+      });
+    }
+    try {
+      const r = await d.restore();
+      if (r) {
+        note.value = r.fields.value;
+        files = r.files;
+        revision = r.revision;
+        show();
+        out.textContent = "Restored";
+      }
+      note.oninput = save;
+      picker.onchange = () => {
+        files = [...picker.files];
+        show();
+        save();
+      };
+      button.onclick = () =>
+        queue(async () => {
+          await d.clear(revision);
+          revision = null;
+          note.value = picker.value = "";
+          files = [];
+          show();
+          out.textContent = "Discarded";
+        });
+      note.disabled = picker.disabled = button.disabled = false;
+    } catch {
+      out.textContent =
+        "Storage unavailable. Open this example on localhost or HTTPS.";
+    }
+  </script>
+</html>

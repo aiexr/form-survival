@@ -1,0 +1,62 @@
+{
+  "name": "@aiexr/form-survival",
+  "version": "0.1.0",
+  "description": "Restore browser forms and attached files after refresh with encrypted IndexedDB drafts and an optional React hook.",
+  "keywords": [
+    "react",
+    "form-persistence",
+    "indexeddb",
+    "drafts",
+    "autosave",
+    "offline",
+    "file-upload"
+  ],
+  "author": "aiexr",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiexr/form-survival.git"
+  },
+  "bugs": "https://github.com/aiexr/form-survival/issues",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "fake-indexeddb": "6.2.5",
+    "@types/react": "19.2.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}
